@@ -132,9 +132,10 @@ def interp_numpy(x_tab, y_tab, x_eval):
     return np.interp(x_eval, x_tab, y_tab)
 
 def vandermonde_numpy(x, y, punto):
-
     x = np.asarray(x, dtype=float).ravel()
     y = np.asarray(y, dtype=float).ravel()
+    i0 = int(np.clip(np.searchsorted(x, punto) - 1, 0, len(x) - 2))
+    x, y = x[i0 : i0 + 2], y[i0 : i0 + 2]
     n = len(x)
 
     V = np.vander(x, N=n, increasing=True)
@@ -147,23 +148,11 @@ def vandermonde_numpy(x, y, punto):
 
     return float(resultado[0])
 
-def my_vandermonde(x, y, punto):
-    n = len(x)
-
-    V = [[0.0] * n for _ in range(n)]
-    for i in range(n):
-        for j in range(n):
-            V[i][j] = float(x[i]) ** j
-
-    c = my_Gauss(V, y)
-
-    resultado = 0.0
-    for j in range(n):
-        resultado += c[j] * (float(punto) ** j)
-
-    return resultado
-
 def my_lagrange(x, y, punto):
+    x = np.asarray(x, dtype=float).ravel()
+    y = np.asarray(y, dtype=float).ravel()
+    i0 = int(np.clip(np.searchsorted(x, punto) - 1, 0, len(x) - 2))
+    x, y = x[i0 : i0 + 2], y[i0 : i0 + 2]
     n = len(x)
     resultado = 0.0
     for i in range(n):
@@ -173,6 +162,26 @@ def my_lagrange(x, y, punto):
                 L = L * (punto - x[j]) / (x[i] - x[j])
         resultado = resultado + y[i] * L
     return resultado
+
+def my_vandermonde(x, y, punto):
+    x = np.asarray(x, dtype=float).ravel()
+    y = np.asarray(y, dtype=float).ravel()
+    i0 = int(np.clip(np.searchsorted(x, punto) - 1, 0, len(x) - 2))
+    x, y = x[i0 : i0 + 2], y[i0 : i0 + 2]
+    n = len(x)
+    V = [[0.0] * n for _ in range(n)]
+    for i in range(n):
+        for j in range(n):
+            V[i][j] = float(x[i]) ** j
+
+    c = my_Gauss(V, y)
+
+    resultado=0.0
+    for j in range(n):
+        resultado += c[j] * (float(punto) ** j)
+
+    return resultado
+
 
 # ==============================================================================
 # APARTADO 4: INTEGRACIÓN NUMÉRICA 1D (TRAPECIO, SIMPSON Y NUMPY)

@@ -1,6 +1,7 @@
 import numpy as np
 from math_utils import *
 from physics import *
+from dashboard_gui import *
 
 # ==============================================================================
 # CARGA DE DATOS DE TELEMETRÍA (TEMA 4)
@@ -162,10 +163,10 @@ print("--- DERIVACIÓN NUMÉRICA 1D: PERFIL DE DESACELERACIÓN ---")
 print("=============================================================")
 print(f"{'Método':<28} | {'Desacel. máx (m/s²)'} | {'a_inicial'}")
 print("-" * 60)
-print(f"{'1.a My Tres Puntos Centrado':<28} | {np.max(-acc_centrada):>19.4f} | {acc_centrada[0]:>9.4f}")
-print(f"{'1.b My tres puntos retrasada':<28} | {np.max(-acc_retrasada):>19.4f} | {acc_retrasada[0]:>9.4f}")
-print(f"{'2.a My tres puntos adelantada':<28}| {np.max(-acc_adelantada):>19.4f} | {acc_adelantada[0]:>9.4f}")
-print(f"{'2.b Derivada Numpy':<28} | {np.max(-acc_numpy):>19.4f} | {acc_numpy[0]:>9.4f}\n")
+print(f"{'1. My Tres Puntos Centrado':<28} | {np.max(-acc_centrada):>19.4f} | {acc_centrada[0]:>9.4f}")
+print(f"{'2. My tres puntos retrasada':<28} | {np.max(-acc_retrasada):>19.4f} | {acc_retrasada[0]:>9.4f}")
+print(f"{'3. My tres puntos adelantada':<28}| {np.max(-acc_adelantada):>19.4f} | {acc_adelantada[0]:>9.4f}")
+print(f"{'4. Derivada Numpy':<28} | {np.max(-acc_numpy):>19.4f} | {acc_numpy[0]:>9.4f}\n")
 
 print(f"Desaceleración máxima alcanzada: {desacel_max:.2f} m/s² ({desacel_max / 9.81:.2f} g)")
 print(f"Límite de confort pasajeros:     {lim_confort:.2f} m/s² (0.30 g)")
@@ -190,13 +191,40 @@ print("--- ECUACIÓN NO LINEAL: INSTANTE DE VELOCIDAD DE RODAJE ---")
 print("=============================================================")
 print(f"{'Método':<22} | {'Solución (s)'}")
 print("-" * 60)
-print(f"{'1.a Newton-Raphson':<22} | {val_newton:.6f}")
-print(f"{'1.b Secante':<22} | {val_secante:.6f}")
-print(f"{'2.  Bisección':<22} | {val_biseccion:.6f}\n")
+print(f"{'1. Newton-Raphson':<22} | {val_newton:.6f}")
+print(f"{'2. Secante':<22} | {val_secante:.6f}")
+print(f"{'3. Bisección':<22} | {val_biseccion:.6f}\n")
 
 print(f"Velocidad objetivo de rodaje (V_taxi): {v_taxi:.2f} m/s ({v_taxi * 1.94384:.2f} kt)")
 print(f"Instante alcanzado (t_taxi):           {t_taxi:.2f} s tras el touchdown")
 print("Interpretación: El avión alcanza la velocidad segura de abandono de pista en ~16.8 s, antes de detenerse por completo.\n")
+
+# ==============================================================================
+# APARTADO EXTRA: MARGEN OPERATIVO DE PISTA DESDE ALTURA DE DECISIÓN (DH)
+# ==============================================================================
+info_margen_pista = evaluar_margen_pista_total(
+    altitud_dh=altitud_decision,
+    gamma_deg=gamma_ils_deg,
+    distancia_frenado_m=distancia_pista_m,
+    longitud_pista_ref=2800.0,
+)
+
+print("=============================================================")
+print("--- MARGEN OPERATIVO DE PISTA DESDE ALTURA DE DECISIÓN ---")
+print("=============================================================")
+print(f"{'Parámetro':<34} | {'Valor'}")
+print("-" * 60)
+print(f"{'Distancia aprox. desde DH':<34} | {info_margen_pista['dist_aprox_dh']:.2f} m")
+print(f"{'Distancia de frenado (roll-out)':<34} | {distancia_pista_m:.2f} m")
+print(f"{'Distancia total estimada':<34} | {info_margen_pista['dist_total_estimada']:.2f} m")
+print(f"{'Longitud de pista de referencia':<34} | {info_margen_pista['longitud_pista_ref']:.2f} m")
+print(f"{'Margen libre de pista (m)':<34} | {info_margen_pista['margen_m']:.2f} m")
+print(f"{'Margen libre de pista (%)':<34} | {info_margen_pista['margen_pct']:.2f} %\n")
+
+if info_margen_pista["margen_m"] >= 0:
+    print("Interpretación: Queda margen de pista disponible respecto a la longitud de referencia de 2800 m.")
+else:
+    print("Interpretación: La distancia total estimada supera la longitud de pista de referencia de 2800 m.\n")
 
 # ==============================================================================
 # CÓDIGO DE EJECUCIÓN DEL DASHBOARD
