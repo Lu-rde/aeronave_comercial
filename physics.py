@@ -2,13 +2,17 @@ import numpy as np
 from math_utils import interpolar_con_consenso
 from math_utils import derivar_con_consenso
 from math_utils import integrar_con_consenso
-from math_utils import resolver_raiz_con_consenso
+from math_utils import my_newton
 
+#============================================================================
+
+def calcular_gamma_deg(m, absoluto=True):
+    
+    pendiente = np.abs(m) if absoluto else m
+    return float(np.degrees(np.arctan(pendiente)))
+
+#============================================================================
 def calcular_viento_altura_decision(altitudes_viento, velocidad_viento, altitud_decision=60.0):
-    """
-    Determina la velocidad del viento cruzado en la Altura de Decisión (60 m por defecto)[cite: 12]
-    a partir del perfil discreto de la capa límite atmosférica[cite: 11].
-    """
     v_dh, info_viento = interpolar_con_consenso(
         altitudes_viento,
         velocidad_viento,
@@ -78,14 +82,15 @@ def calcular_tiempo_rodaje(v_taxi=15.0, t0=10.0, t_min=0.0, t_max=35.0):
     f = lambda t: velocidad_frenado_analitica(t) - v_taxi
     df = lambda t: derivada_velocidad_frenado(t)
 
-    t_taxi, info_raiz = resolver_raiz_con_consenso(
+    t_taxi, info_raiz = my_newton(
         f=f,
         df=df,
         x0=t0,
-        a=t_min,
-        b=t_max,
+        x=t_min,
+        dx=t_max,
     )
     return t_taxi, info_raiz
+    print ("x=",x,"dx=", dx)
 
 # ==============================================================================
 # [EXTRA] MARGEN OPERATIVO DE PISTA DESDE ALTURA DE DECISIÓN (DH)

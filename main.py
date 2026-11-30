@@ -1,9 +1,7 @@
 import numpy as np
-from math_utils import resolver_con_consenso
-from physics import calcular_viento_altura_decision
-from physics import calcular_distancia_frenado
-from physics import calcular_perfil_desaceleracion
-from dashboard_gui import ejecutar_dashboard
+from math_utils import *
+from physics import *
+
 
 
 # ==============================================================================
@@ -37,38 +35,40 @@ velocidad_frenado[velocidad_frenado < 0] = 0
 b = params_masa[1:]
 
 # ==============================================================================
-# CÁLCULO INTERNO (MÉTODOS, CONVERGENCIA Y MARGEN DE DISPERSIÓN)
-# ==============================================================================
-# Todo el cálculo, control de convergencia y comprobación de dispersión ocurre aquí dentro
-reporte = resolver_con_consenso(matriz_geometria, b, tol_disp=1e-2)
-x = reporte["x_final"]  # Solución final [R_m, R_pi, R_pd] lista para cálculos posteriores
-
-# ==============================================================================
 # APARTADO 1: SISTEMAS LINEALES (FUERZAS DE REACCIÓN EN LOS TRENES DE ATERRIZAJE)
 # ==============================================================================
 print("=============================================================")
 print("--- FUERZAS DE REACCIÓN EN LOS TRENES DE ATERRIZAJE ---")
 print("=============================================================")
-print(f"Tren de Morro (R_m):              {x[0]/1000:.2f} kN ({x[0]:.2f} N)")
-print(f"Tren Principal Izquierdo (R_pi): {x[1]/1000:.2f} kN ({x[1]:.2f} N)")
-print(f"Tren Principal Derecho (R_pd):   {x[2]/1000:.2f} kN ({x[2]:.2f} N)")
+print(f"{'Método':<20} | {'Solución'}")
+print("-" * 60)
+print(f"{'1a. Gauss manual':<20} | {my_Gauss(matriz_geometria, b)}")
+print(f"{'1b. Gauss numpy':<20} | {Gauss_numpy(matriz_geometria, b)}")
+print(f"{'2.  LU scipy':<20} | {LU(matriz_geometria, b)}")
+print(f"{'3.  Jacobi manual':<20} | {my_Jacobi(matriz_geometria, b)}")
+print(f"{'4.  Gauss-Seidel':<20} | {my_Gauss_Seidel(matriz_geometria, b)}")
 
-from math_utils import ajustar_senda_consenso
+x = Gauss_numpy(matriz_geometria, b)
+print(f"\nTren de Morro (R_m):              {x[0]/1000:.2f} kN ({x[0]:.2f} N)")
+print(f"Tren Principal Izquierdo (R_pi): {x[1]/1000:.2f} kN ({x[1]:.2f} N)")
+print(f"Tren Principal Derecho (R_pd):   {x[2]/1000:.2f} kN ({x[2]:.2f} N)\n")
 
 # ==============================================================================
 # APARTADO 2: REGRESIÓN LINEAL (CALIBRACIÓN DE LA SENDA DE PLANEOS / ILS)
 # ==============================================================================
-# Todo el ajuste por ambos métodos y el control de dispersión van por dentro
-m_ils, n_ils, gamma_ils_deg, info_ils = ajustar_senda_consenso(x_ils, h_ils)
-
-# Recta ajustada h_ajuste = m * x_ils + n (vectorizada con NumPy, sin bucles)
+m_ils, n_ils = my_regression(x_ils, h_ils)
+gamma_ils_deg = calcular_gamma_deg(m_ils)
 h_ils_ajuste = m_ils * x_ils + n_ils
 
 print("=============================================================")
 print("--- REGRESIÓN LINEAL ILS (SENDA DE PLANEO) ---")
 print("=============================================================")
+print(f"{'Método':<20} | {'Solución'}")
+print("-" * 60)
+print(f"{'1.a My Regression':<20} | {my_regression(x_ils, h_ils)}")
+print(f"{'1.b Numpy Regression':<20} | {regression_numpy(x_ils, h_ils)}\n")
 print(f"Ecuación ajustada: h = {m_ils:.6f} * x + {n_ils:.2f} m")
-print(f"Ángulo de descenso (gamma): {gamma_ils_deg:.2f}° (referencia OACI ~ 3.00°)")
+print(f"Ángulo de descenso (gamma): {gamma_ils_deg:.2f}° (referencia OACI ~ 3.00°)\n")
 
 # ==============================================================================
 # DATOS DE PARTIDA (CAPA LÍMITE ATMOSFÉRICA)[cite: 11]
