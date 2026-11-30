@@ -56,7 +56,13 @@ print(f"Tren Principal Derecho (R_pd):   {x[2]/1000:.2f} kN ({x[2]:.2f} N)\n")
 # ==============================================================================
 # APARTADO 2: REGRESIÓN LINEAL (CALIBRACIÓN DE LA SENDA DE PLANEOS / ILS)
 # ==============================================================================
-m_ils, n_ils = my_regression(x_ils, h_ils)
+x_ils = np.asarray(x_ils, dtype=float)
+h_ils = np.asarray(h_ils, dtype=float)
+
+res_my_reg = my_regression(x_ils, h_ils)
+m_ils, n_ils = res_my_reg
+res_np_reg = regression_numpy(x_ils, h_ils)
+
 gamma_ils_deg = calcular_gamma_deg(m_ils)
 h_ils_ajuste = m_ils * x_ils + n_ils
 
@@ -65,8 +71,8 @@ print("--- REGRESIÓN LINEAL ILS (SENDA DE PLANEO) ---")
 print("=============================================================")
 print(f"{'Método':<20} | {'Solución'}")
 print("-" * 60)
-print(f"{'1.a My Regression':<20} | {my_regression(x_ils, h_ils)}")
-print(f"{'1.b Numpy Regression':<20} | {regression_numpy(x_ils, h_ils)}\n")
+print(f"{'1.a My Regression':<20} | {res_my_reg}")
+print(f"{'1.b Numpy Regression':<20} | {res_np_reg}\n")
 print(f"Ecuación ajustada: h = {m_ils:.6f} * x + {n_ils:.2f} m")
 print(f"Ángulo de descenso (gamma): {gamma_ils_deg:.2f}° (referencia OACI ~ 3.00°)\n")
 

@@ -105,8 +105,8 @@ def my_regression(x, y):
 
     theta = np.linalg.solve(XtX, Xty)
 
-    m = theta[0]  
-    n = theta[1]  
+    m = float(theta[0])  
+    n = float(theta[1])  
 
     return m, n 
 
