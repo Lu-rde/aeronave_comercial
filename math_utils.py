@@ -103,7 +103,7 @@ def my_regression(x, y):
     XtX = my_matmul(X.T, X)
     Xty = my_matmul(X.T, y)
 
-    theta = np.linalg.solve(XtX, Xty)
+    theta = my_Gauss(XtX, Xty)
 
     m = float(theta[0])  
     n = float(theta[1])  
