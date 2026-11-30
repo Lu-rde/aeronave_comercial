@@ -1,24 +1,19 @@
 import numpy as np 
-from math_utils import interpolar_con_consenso
-from math_utils import derivar_con_consenso
-from math_utils import integrar_con_consenso
-from math_utils import my_newton
+from math_utils import *
 
 #============================================================================
 
 def calcular_gamma_deg(m, absoluto=True):
-    
+
     pendiente = np.abs(m) if absoluto else m
     return float(np.degrees(np.arctan(pendiente)))
 
-#============================================================================
 def calcular_viento_altura_decision(altitudes_viento, velocidad_viento, altitud_decision=60.0):
-    v_dh, info_viento = interpolar_con_consenso(
-        altitudes_viento,
-        velocidad_viento,
-        altitud_decision,
-    )
-    return v_dh, info_viento
+
+    v_dh = float(my_lagrange(altitudes_viento, velocidad_viento, altitud_decision))
+    return v_dh
+
+#============================================================================
 
 def calcular_distancia_frenado(tiempo_frenado, velocidad_frenado, tol_disp=1e-2):
     """

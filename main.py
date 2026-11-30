@@ -35,6 +35,13 @@ velocidad_frenado[velocidad_frenado < 0] = 0
 b = params_masa[1:]
 
 # ==============================================================================
+# DATOS DE PARTIDA: DINÁMICA DE FRENADO
+# ==============================================================================
+tiempo_frenado = np.linspace(0, 35, 1000)  # [s][cite: 11]
+velocidad_frenado = 70.0 * np.exp(-0.04 * tiempo_frenado) - 1.2 * tiempo_frenado  # [m/s][cite: 11]
+velocidad_frenado[velocidad_frenado < 0] = 0  #[cite: 11]
+
+# ==============================================================================
 # APARTADO 1: SISTEMAS LINEALES (FUERZAS DE REACCIÓN EN LOS TRENES DE ATERRIZAJE)
 # ==============================================================================
 print("=============================================================")
@@ -77,16 +84,10 @@ print(f"Ecuación ajustada: h = {m_ils:.6f} * x + {n_ils:.2f} m")
 print(f"Ángulo de descenso (gamma): {gamma_ils_deg:.2f}° (referencia OACI ~ 3.00°)\n")
 
 # ==============================================================================
-# DATOS DE PARTIDA (CAPA LÍMITE ATMOSFÉRICA)[cite: 11]
-# ==============================================================================
-altitudes_viento = np.array([0, 50, 100, 200, 500, 1000])  # [m][cite: 11]
-velocidad_viento = np.array([2.1, 4.5, 7.2, 8.5, 12.0, 15.3])  # [m/s][cite: 11]
-
-# ==============================================================================
 # APARTADO 3: INTERPOLACIÓN 1D (VIENTO EN ALTURA DE DECISIÓN = 60 m)[cite: 12]
 # ==============================================================================
-altitud_decision = 60.0  # [m][cite: 12]
-v_viento_dh, info_viento = calcular_viento_altura_decision(
+altitud_decision = 60.0
+v_viento_dh = calcular_viento_altura_decision(
     altitudes_viento,
     velocidad_viento,
     altitud_decision,
@@ -95,19 +96,19 @@ v_viento_dh, info_viento = calcular_viento_altura_decision(
 print("=============================================================")
 print("--- INTERPOLACIÓN 1D: VIENTO EN ALTURA DE DECISIÓN ---")
 print("=============================================================")
+print(f"{'Método':<20} | {'Solución'}")
+print("-" * 60)
+print(f"{'1.a My Vandermonde':<20} | {res_my_reg}")
+print(f"{'1.b Vandermonde Numpy':<20}| {res_np_reg}")
+print(f"{'2.a Lagrange':<20} | {res_my_reg}")
+print(f"{'2.b Lagrange Numpy':<20} | {res_np_reg}\n")
+
 print(f"Altitud de decisión (DH): {altitud_decision:.1f} m")
-print(f"Velocidad del viento cruzado estimada: {v_viento_dh:.2f} m/s ({v_viento_dh * 1.94384:.2f} kt)")
+print(f"Velocidad del viento cruzado estimada: {v_viento_dh:.2f} m/s ({v_viento_dh * 1.94384:.2f} kt)\n")
 print("Interpretación: El viento cruzado a 60 m se sitúa dentro de los márgenes operativos seguros de aproximación.")
 
 # ==============================================================================
-# DATOS DE PARTIDA: DINÁMICA DE FRENADO[cite: 11]
-# ==============================================================================
-tiempo_frenado = np.linspace(0, 35, 1000)  # [s][cite: 11]
-velocidad_frenado = 70.0 * np.exp(-0.04 * tiempo_frenado) - 1.2 * tiempo_frenado  # [m/s][cite: 11]
-velocidad_frenado[velocidad_frenado < 0] = 0  #[cite: 11]
-
-# ==============================================================================
-# APARTADO 4: INTEGRACIÓN NUMÉRICA (DISTANCIA DE PISTA CONSUMIDA) [cite: 12]
+# APARTADO 4: INTEGRACIÓN NUMÉRICA (DISTANCIA DE PISTA CONSUMIDA)
 # ==============================================================================
 # El cálculo con trapecio, Simpson, NumPy y la dispersión van por dentro
 distancia_pista_m, info_pista = calcular_distancia_frenado(tiempo_frenado, velocidad_frenado)
