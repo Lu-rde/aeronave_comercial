@@ -177,300 +177,117 @@ def my_lagrange(x, y, punto):
 # ==============================================================================
 # APARTADO 4: INTEGRACIÓN NUMÉRICA 1D (TRAPECIO, SIMPSON Y NUMPY)
 # ==============================================================================
+from scipy.integrate import simpson
 
-def my_trapecio(y, x):
-    """
-    Regla del trapecio compuesta 100 % vectorizada (soporta espaciado uniforme o no uniforme).
-    Integra y(x) respecto a x sin usar bucles.
-    """
-    y = np.asarray(y, dtype=float).ravel()
-    x = np.asarray(x, dtype=float).ravel()
+def my_trapecio(v, t):
+    dt = t[1] - t[0]
+    
+    return dt / 2.0 * (v[0] + 2.0 * np.sum(v[1:-1]) + v[-1])
 
-    if len(x) < 2 or len(x) != len(y):
-        raise ValueError("x e y deben tener la misma longitud y al menos 2 puntos.")
+def trapecio_numpy(v, t):
+    return np.trapezoid(v, t)
 
-    # Anchura de cada subintervalo: dx[i] = x[i+1] - x[i]
-    dx = np.diff(x)
-    # Altura media en cada subintervalo: 0.5 * (y[i] + y[i+1])
-    altura_media = 0.5 * (y[:-1] + y[1:])
+def my_simpson(v, t):
+    n = len(v) - 1              
+    dt = t[1] - t[0]
+    m = n if n % 2 == 0 else n - 1  
+   
+    s = dt / 3.0 * (v[0] + 4.0 * np.sum(v[1:m:2]) + 2.0 * np.sum(v[2:m-1:2]) + v[m])
+    if m != n:                  
+        s += dt * (v[-2] + v[-1]) / 2.0
+    return s
 
-    return float(np.sum(altura_media * dx))
-
-
-def my_simpson(y, x):
-    """
-    Regla de Simpson compuesta 100 % vectorizada para malla equiespaciada (o casi uniforme).
-    Si el número de subintervalos es impar, combina Simpson en los subintervalos pares
-    y añade el último tramo por trapecio, todo de forma vectorial y sin bucles.
-    """
-    y = np.asarray(y, dtype=float).ravel()
-    x = np.asarray(x, dtype=float).ravel()
-    n_puntos = len(x)
-
-    if n_puntos < 2 or n_puntos != len(y):
-        raise ValueError("x e y deben tener la misma longitud y al menos 2 puntos.")
-    if n_puntos == 2:
-        return my_trapecio(y, x)
-
-    n_subintervalos = n_puntos - 1
-    dx_arr = np.diff(x)
-    h = float(np.mean(dx_arr))
-
-    # Si hay un número impar de subintervalos, reservamos el último para trapecio vectorial
-    if n_subintervalos % 2 == 1:
-        idx_fin_simpson = n_puntos - 1  # Último índice incluido en Simpson (par -> n_subintervalos - 1 tramos)
-        tramo_extra = 0.5 * (y[-2] + y[-1]) * (x[-1] - x[-2])
-    else:
-        idx_fin_simpson = n_puntos
-        tramo_extra = 0.0
-
-    # Pesos vectoriales de Simpson: [1, 4, 2, 4, 2, ..., 4, 1]
-    pesos = np.full(idx_fin_simpson, 2.0, dtype=float)
-    pesos[1:-1:2] = 4.0  # Índices impares interiores multiplican por 4
-    pesos[0] = 1.0
-    pesos[-1] = 1.0
-
-    integral_simpson = (h / 3.0) * float(np.dot(pesos, y[:idx_fin_simpson]))
-    return integral_simpson + float(tramo_extra)
-
-
-def integracion_numpy(y, x):
-    """
-    Integración numérica de y(x) respecto a x utilizando NumPy.
-    """
-    y = np.asarray(y, dtype=float).ravel()
-    x = np.asarray(x, dtype=float).ravel()
-
-    # np.trapezoid está disponible en versiones recientes de NumPy; np.trapz en anteriores
-    if hasattr(np, "trapezoid"):
-        return float(np.trapezoid(y, x))
-    return float(np.trapz(y, x))
-
-
-def integrar_con_consenso(y, x, tol_disp=1e-2):
-    """
-    Calcula la integral de y(x) con my_trapecio, my_simpson y NumPy, evalúa la
-    dispersión máxima entre métodos por dentro y devuelve (valor_final, info).
-    """
-    val_trap = my_trapecio(y, x)
-    val_simp = my_simpson(y, x)
-    val_np = integracion_numpy(y, x)
-
-    valores = np.array([val_trap, val_simp, val_np], dtype=float)
-    dispersion = float(np.ptp(valores))  # max - min entre los tres métodos
-
-    if dispersion <= tol_disp:
-        val_final = float(np.mean(valores))
-        dentro_umbral = True
-    else:
-        # Simpson tiene mayor orden en funciones suaves; si supera tolerancia, lo priorizamos
-        val_final = val_simp
-        dentro_umbral = False
-
-    info = {
-        "trapecio": val_trap,
-        "simpson": val_simp,
-        "numpy": val_np,
-        "dispersion": dispersion,
-        "dentro_umbral": dentro_umbral,
-    }
-    return val_final, info
-
-# ==============================================================================
-# APARTADO 5: DERIVACIÓN NUMÉRICA 1D (CENTRALES, 3 PUNTOS EXTREMOS Y NUMPY)
-# ==============================================================================
-
-def my_derivada_central(y, x):
-    """
-    Derivada numérica dy/dx 100 % vectorizada usando diferencias finitas centrales
-    de 3 puntos (orden O(h^2)) en los nodos interiores, y esquemas de 3 puntos
-    adelantados/retrasados en los extremos izquierdo y derecho.
-    """
-    y = np.asarray(y, dtype=float).ravel()
-    x = np.asarray(x, dtype=float).ravel()
-
-    if len(x) < 3 or len(x) != len(y):
-        raise ValueError("x e y deben tener la misma longitud y al menos 3 puntos.")
-
-    h = float(np.mean(np.diff(x)))  # Paso temporal uniforme dt
-    dy = np.empty_like(y)
-
-    # Puntos interiores (1 a N-2): diferencia finita central de 3 puntos
-    dy[1:-1] = (y[2:] - y[:-2]) / (2.0 * h)
-
-    # Extremo izquierdo (índice 0): fórmula adelantada de 3 puntos O(h^2)
-    dy[0] = (-3.0 * y[0] + 4.0 * y[1] - y[2]) / (2.0 * h)
-
-    # Extremo derecho (índice -1): fórmula retrasada de 3 puntos O(h^2)
-    dy[-1] = (3.0 * y[-1] - 4.0 * y[-2] + y[-3]) / (2.0 * h)
-
-    return dy
-
-
-def my_derivada_tres_puntos_extremos(y, x):
-    """
-    Derivada numérica dy/dx 100 % vectorizada usando exclusivamente esquemas
-    de 3 puntos adelantados (progresivos) y 3 puntos retrasados (regresivos) O(h^2).
-    """
-    y = np.asarray(y, dtype=float).ravel()
-    x = np.asarray(x, dtype=float).ravel()
-
-    if len(x) < 3 or len(x) != len(y):
-        raise ValueError("x e y deben tener la misma longitud y al menos 3 puntos.")
-
-    h = float(np.mean(np.diff(x)))
-    dy = np.empty_like(y)
-
-    # Nodos [0 .. N-3]: fórmula de 3 puntos adelantados -> (-3*y_i + 4*y_{i+1} - y_{i+2}) / (2h)
-    dy[:-2] = (-3.0 * y[:-2] + 4.0 * y[1:-1] - y[2:]) / (2.0 * h)
-
-    # Últimos dos nodos [N-2, N-1]: fórmula de 3 puntos retrasados -> (3*y_i - 4*y_{i-1} + y_{i-2}) / (2h)
-    dy[-2:] = (3.0 * y[-2:] - 4.0 * y[-3:-1] + y[-4:-2]) / (2.0 * h)
-
-    return dy
-
+def simpson_scipy(v, t):
+    return simpson(v, x=t)
 
 def derivada_numpy(y, x):
-    """
-    Derivada numérica dy/dx utilizando np.gradient.
-    """
     y = np.asarray(y, dtype=float).ravel()
     x = np.asarray(x, dtype=float).ravel()
     return np.gradient(y, x)
 
+# ==============================================================================
+# APARTADO 5: DERIVACIÓN NUMÉRICA 1D (CENTRALES, 3 PUNTOS EXTREMOS Y NUMPY)
+# ==============================================================================
+def my_3PTOS_centradas(v, t):
+    n = len(v)
+    dt = t[1] - t[0]
+    a = np.zeros(n)
+    a[0] = (-3.0 * v[0] + 4.0 * v[1] - v[2]) / (2.0 * dt)
+    for i in range(1, n - 1):
+        a[i] = (v[i + 1] - v[i - 1]) / (2.0 * dt)
+    a[-1] = (3.0 * v[-1] - 4.0 * v[-2] + v[-3]) / (2.0 * dt)
+    return a
 
-def derivar_con_consenso(y, x, tol_disp=1e-2):
-    """
-    Calcula la derivada dy/dx con tres métodos (centrales, 3 puntos adelantados/retrasados
-    y NumPy), evalúa la dispersión máxima por dentro y devuelve (dy_final, info).
-    """
-    dy_cent = my_derivada_central(y, x)
-    dy_3pts = my_derivada_tres_puntos_extremos(y, x)
-    dy_np = derivada_numpy(y, x)
+def my_3PTOS_adelantadas(v, t):
+    n = len(v)
+    dt = t[1] - t[0]
+    a = np.zeros(n, dtype=float)
+    # Puntos principales: Adelantada 3 puntos O(dt^2)
+    for i in range(n - 2):
+        a[i] = (-3.0 * v[i] + 4.0 * v[i + 1] - v[i + 2]) / (2.0 * dt)
+    # Puntos finales adaptados por falta de puntos futuros
+    a[-2] = (v[-1] - v[-3]) / (2.0 * dt)
+    a[-1] = (3.0 * v[-1] - 4.0 * v[-2] + v[-3]) / (2.0 * dt)
+    return a
 
-    todos = np.vstack([dy_cent, dy_3pts, dy_np])
-    # Dispersión máxima entre los 3 métodos a lo largo de todo el perfil
-    dispersion = float(np.max(np.ptp(todos, axis=0)))
+def my_3PTOS_retrasadas(v, t):
+    n = len(v)
+    dt = t[1] - t[0]
+    a = np.zeros(n)
+    a[0] = (-3.0 * v[0] + 4.0 * v[1] - v[2]) / (2.0 * dt)
+    a[1] = (v[2] - v[0]) / (2.0 * dt)
+    for i in range(2, n):
+        a[i] = (3.0 * v[i] - 4.0 * v[i - 1] + v[i - 2]) / (2.0 * dt)
+    return a
 
-    if dispersion <= tol_disp:
-        dy_final = np.mean(todos, axis=0)
-        dentro_umbral = True
-    else:
-        # En el punto donde la velocidad se corta a 0 (esquina no derivable), los esquemas
-        # unilaterales pueden discrepar ligeramente del central; priorizamos el central
-        dy_final = dy_cent
-        dentro_umbral = False
 
-    info = {
-        "centrales": dy_cent,
-        "tres_puntos_extremos": dy_3pts,
-        "numpy": dy_np,
-        "dispersion": dispersion,
-        "dentro_umbral": dentro_umbral,
-    }
-    return dy_final, info
+def derivada_numpy(y, x):
+
+    y = np.asarray(y, dtype=float).ravel()
+    x = np.asarray(x, dtype=float).ravel()
+    return np.gradient(y, x)
 
 # ==============================================================================
 # APARTADO 6: BÚSQUEDA DE RAÍCES 1D (NEWTON-RAPHSON, BISECCIÓN VECTORIZADA Y NUMPY)
 # ==============================================================================
 
-def my_newton(f, df, x0, tol=1e-10, max_iter=100):
-    """
-    Método de Newton-Raphson para resolver f(x) = 0 partiendo de la semilla x0.
-    (Único bucle while autorizado expresamente por el enunciado).
-    """
-    x = float(x0)
-    fx = float(f(x))
-    dx = 0
+def my_derivative(f, x):
+    h = 1e-3
+    return (f(x + h) - f(x - h)) / (2 * h)
 
-    while dx < max_iter and abs(fx) > tol:
-        dfx = float(df(x))
+def my_newton(f, x0):
+    x = x0
+    dx = 1
+    n_iter = 0
+    while abs(dx) > 1e-10 and n_iter < 100:
+        dx = -f(x) / my_derivative(f, x)
+        x = x + dx
+        if __name__=="__main__":
+            print("x=", x, "dx=", dx)
+        n_iter += 1
+    return x, dx
 
-        if np.isclose(dfx, 0.0):
-            raise ZeroDivisionError("Derivada nula en Newton-Raphson.")
-        x_nuevo = x - fx / dfx
+def my_secante(f, x0, x1):
+    dx = 1
+    n_iter = 0
+    while abs(dx) > 1e-10 and n_iter < 100:
+        dx = -f(x1) * (x1 - x0) / (f(x1) - f(x0))
+        x0 = x1          
+        x1 = x1 + dx
+        if __name__=="__main__":
+            print("x=", x1, "dx=", dx)
+        n_iter += 1
+    return x1, dx
 
-        if abs(x_nuevo - x) < tol:
-            return float(x_nuevo)
-
-        x = x_nuevo
-        fx = float(f(x))
-        dx += 1
-        print ("x=", x, "dx=", dx)
-    return float(x), dx
-
-
-def my_biseccion(f, a, b, n_subdiv=100000):
-    """
-    Búsqueda de raíz en [a, b] por cambio de signo y punto medio de forma 100 % vectorizada
-    (sin bucles for/while): subdivide [a, b] y toma el punto medio del intervalo donde f cambia de signo.
-    """
-    a, b = float(a), float(b)
-    if float(f(a)) * float(f(b)) > 0:
-        raise ValueError("El intervalo [a, b] no encierra un cambio de signo.")
-
-    # Malla densa sobre [a, b] para localizar el subintervalo exacto sin iteraciones en Python
-    grid = np.linspace(a, b, n_subdiv + 1)
-    vals = f(grid)
-
-    # Localizamos el primer índice donde cambia el signo entre grid[i] y grid[i+1]
-    cambios = np.where(vals[:-1] * vals[1:] <= 0)[0]
-    if len(cambios) == 0:
-        raise ValueError("No se detectó cambio de signo en la malla.")
-
-    idx = int(cambios[0])
-    # Punto medio del subintervalo [grid[idx], grid[idx+1]] (paso final de bisección)
-    return float(0.5 * (grid[idx] + grid[idx + 1]))
-
-
-def raices_numpy(f, a, b, n_puntos=100000):
-    """
-    Búsqueda de raíz en [a, b] usando vectorización de NumPy e interpolación lineal
-    local (secante en el subintervalo de cambio de signo).
-    """
-    grid = np.linspace(float(a), float(b), n_puntos)
-    vals = f(grid)
-
-    cambios = np.where(vals[:-1] * vals[1:] <= 0)[0]
-    if len(cambios) == 0:
-        raise ValueError("No se encontró raíz en el intervalo dado.")
-
-    idx = int(cambios[0])
-    x1, x2 = grid[idx], grid[idx + 1]
-    y1, y2 = vals[idx], vals[idx + 1]
-
-    if np.isclose(y2 - y1, 0.0):
-        return float(x1)
-
-    # Interpolación lineal inversa (corte con el eje y = 0 entre x1 y x2)
-    return float(x1 - y1 * (x2 - x1) / (y2 - y1))
-
-
-def resolver_raiz_con_consenso(f, df, x0, a, b, tol_disp=1e-4):
-    """
-    Calcula la raíz de f(x) = 0 con my_newton, my_biseccion y raices_numpy,
-    evalúa la dispersión máxima por dentro y devuelve (raiz_final, info).
-    """
-    r_newton = my_newton(f, df, x0)
-    r_bisec = my_biseccion(f, a, b)
-    r_numpy = raices_numpy(f, a, b)
-
-    raices = np.array([r_newton, r_bisec, r_numpy], dtype=float)
-    dispersion = float(np.ptp(raices))
-
-    if dispersion <= tol_disp:
-        raiz_final = float(np.mean(raices))
-        dentro_umbral = True
-    else:
-        # Priorizamos Newton-Raphson por su convergencia cuadrática en funciones suaves
-        raiz_final = r_newton
-        dentro_umbral = False
-
-    info = {
-        "newton": r_newton,
-        "biseccion": r_bisec,
-        "numpy": r_numpy,
-        "dispersion": dispersion,
-        "dentro_umbral": dentro_umbral,
-    }
-    return raiz_final, info
+def my_biseccion(f, x1, x2):
+    n_iter = 0
+    while abs(x2 - x1) > 1e-8 and n_iter < 100:
+        xm = (x1 + x2) / 2
+        if f(xm) * f(x2) > 0:
+            x2 = xm
+        else:
+            x1 = xm
+        if __name__=="__main__":
+            print("xm=", xm, "ancho=", x2 - x1)
+        n_iter += 1
+    return xm, x2 - x1
