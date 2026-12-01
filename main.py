@@ -165,7 +165,7 @@ print(f"{'Método':<28} | {'Desacel. máx (m/s²)'} | {'a_inicial'}")
 print("-" * 60)
 print(f"{'1. My Tres Puntos Centrado':<28} | {np.max(-acc_centrada):>19.4f} | {acc_centrada[0]:>9.4f}")
 print(f"{'2. My tres puntos retrasada':<28} | {np.max(-acc_retrasada):>19.4f} | {acc_retrasada[0]:>9.4f}")
-print(f"{'3. My tres puntos adelantada':<28}| {np.max(-acc_adelantada):>19.4f} | {acc_adelantada[0]:>9.4f}")
+print(f"{'3. My tres puntos adelantada':<28} | {np.max(-acc_adelantada):>19.4f} | {acc_adelantada[0]:>9.4f}")
 print(f"{'4. Derivada Numpy':<28} | {np.max(-acc_numpy):>19.4f} | {acc_numpy[0]:>9.4f}\n")
 
 print(f"Desaceleración máxima alcanzada: {desacel_max:.2f} m/s² ({desacel_max / 9.81:.2f} g)")

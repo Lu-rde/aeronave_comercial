@@ -125,62 +125,71 @@ def regression_numpy(x, y):
 # ==============================================================================
 
 def interp_numpy(x_tab, y_tab, x_eval):
-
     x_tab = np.asarray(x_tab, dtype=float).ravel()
     y_tab = np.asarray(y_tab, dtype=float).ravel()
-   
     return np.interp(x_eval, x_tab, y_tab)
 
-def vandermonde_numpy(x, y, punto):
+
+def _seleccionar_nodos(x, y, punto, grado=None):
+    if grado is None:
+        return x, y
+    n_nodos = min(int(grado) + 1, len(x))
+    if n_nodos < 2:
+        n_nodos = min(2, len(x))
+    idx_orden = np.argsort(np.abs(x - punto))[:n_nodos]
+    idx_orden = np.sort(idx_orden)
+    return x[idx_orden], y[idx_orden]
+
+
+def vandermonde_numpy(x, y, punto, grado=None):
     x = np.asarray(x, dtype=float).ravel()
     y = np.asarray(y, dtype=float).ravel()
-    i0 = int(np.clip(np.searchsorted(x, punto) - 1, 0, len(x) - 2))
-    x, y = x[i0 : i0 + 2], y[i0 : i0 + 2]
-    n = len(x)
+    x_sub, y_sub = _seleccionar_nodos(x, y, punto, grado=grado)
+    n = len(x_sub)
 
-    V = np.vander(x, N=n, increasing=True)
-
-    c = np.linalg.solve(V, y)
-
+    V = np.vander(x_sub, N=n, increasing=True)
+    c = np.linalg.solve(V, y_sub)
     V_punto = np.vander(np.array([punto], dtype=float), N=n, increasing=True)
-
     resultado = np.matmul(V_punto, c)
 
     return float(resultado[0])
 
-def my_lagrange(x, y, punto):
+
+def my_lagrange(x, y, punto, grado=None):
     x = np.asarray(x, dtype=float).ravel()
     y = np.asarray(y, dtype=float).ravel()
-    i0 = int(np.clip(np.searchsorted(x, punto) - 1, 0, len(x) - 2))
-    x, y = x[i0 : i0 + 2], y[i0 : i0 + 2]
-    n = len(x)
+    x_sub, y_sub = _seleccionar_nodos(x, y, punto, grado=grado)
+    n = len(x_sub)
+
     resultado = 0.0
     for i in range(n):
         L = 1.0
         for j in range(n):
             if i != j:
-                L = L * (punto - x[j]) / (x[i] - x[j])
-        resultado = resultado + y[i] * L
-    return resultado
+                L = L * (punto - x_sub[j]) / (x_sub[i] - x_sub[j])
+        resultado += y_sub[i] * L
 
-def my_vandermonde(x, y, punto):
+    return float(resultado)
+
+
+def my_vandermonde(x, y, punto, grado=None):
     x = np.asarray(x, dtype=float).ravel()
     y = np.asarray(y, dtype=float).ravel()
-    i0 = int(np.clip(np.searchsorted(x, punto) - 1, 0, len(x) - 2))
-    x, y = x[i0 : i0 + 2], y[i0 : i0 + 2]
-    n = len(x)
+    x_sub, y_sub = _seleccionar_nodos(x, y, punto, grado=grado)
+    n = len(x_sub)
+
     V = [[0.0] * n for _ in range(n)]
     for i in range(n):
         for j in range(n):
-            V[i][j] = float(x[i]) ** j
+            V[i][j] = float(x_sub[i]) ** j
 
-    c = my_Gauss(V, y)
+    c = my_Gauss(V, y_sub)
 
-    resultado=0.0
+    resultado = 0.0
     for j in range(n):
-        resultado += c[j] * (float(punto) ** j)
+        resultado += float(c[j]) * (float(punto) ** j)
 
-    return resultado
+    return float(resultado)
 
 
 # ==============================================================================
