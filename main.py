@@ -61,7 +61,7 @@ print(f"{'2.  LU scipy':<20} | {LU(matriz_geometria, b)}")
 print(f"{'3.  Jacobi manual':<20} | {my_Jacobi(matriz_geometria, b)}")
 print(f"{'4.  Gauss-Seidel':<20} | {my_Gauss_Seidel(matriz_geometria, b)}")
 
-x = Gauss_numpy(matriz_geometria, b)
+x = LU(matriz_geometria, b)
 print(f"\nTren de Morro (R_m):              {x[0]/1000:.2f} kN ({x[0]:.2f} N)")
 print(f"Tren Principal Izquierdo (R_pi): {x[1]/1000:.2f} kN ({x[1]:.2f} N)")
 print(f"Tren Principal Derecho (R_pd):   {x[2]/1000:.2f} kN ({x[2]:.2f} N)\n")
@@ -203,7 +203,7 @@ print("Interpretación: El avión alcanza la velocidad segura de abandono de pis
 # APARTADO EXTRA: MARGEN OPERATIVO DE PISTA DESDE ALTURA DE DECISIÓN (DH)
 # ==============================================================================
 info_margen_pista = evaluar_margen_pista_total(
-    altitud_dh=altitud_decision,
+    altitud_dh=n_ils,
     gamma_deg=gamma_ils_deg,
     distancia_frenado_m=distancia_pista_m,
     longitud_pista_ref=2800.0,
