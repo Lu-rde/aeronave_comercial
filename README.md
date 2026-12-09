@@ -1,10 +1,10 @@
 
 # Tema 4: Senda de Aterrizaje y Dinámica de Frenado de una Aeronave Comercial
 
-**Asignatura:** Programación / Cálculo I — Grado en Ingeniería Aeroespacial  
-**Participantes:** Lucía Rodríguez Esteban, Paula Pulido Heras, Alba Refojos Reyes, Lidia Piqué Marchán, Paula Pérez Terriza  
-**Grupo:** 10
-**Proyecto:** Panel de Control (Dashboard) Interactivo para Análisis de Telemetría Aeroespacial  
+## Participantes: 
+Lucía Rodríguez Esteban, Paula Pulido Heras, Alba Refojos Reyes, Lidia Piqué Marchán, Paula Pérez Terriza  
+## Grupo: 10
+## Proyecto: Panel de Control (Dashboard) Interactivo para Análisis de Telemetría Aeroespacial  
 
 # Análisis Numérico y Telemetría de Aterrizaje en Aeronave Comercial (Tema 4)
 
