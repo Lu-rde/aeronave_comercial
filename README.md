@@ -9,7 +9,7 @@ Aplicación modular en Python para el análisis numérico y físico de la fase d
 - Paula Pérez Terriza  
 ## Grupo: 10 
 
-# Enlace presentación
+## Enlace presentación
 https://canva.link/ks3d9izwyw48ajv
 
 ---
