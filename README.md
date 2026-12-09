@@ -160,10 +160,10 @@ En próximas iteraciones del proyecto se incorporarán las siguientes mejoras:
 Aplicación modular en Python para el análisis numérico y físico de la fase de aproximación, transición atmosférica y carrera de frenado (*roll-out*) de una aeronave comercial, acompañada de una consola de evaluación física y un *dashboard* interactivo en `matplotlib`.
 
 ## Participantes: 
-- Lucía Rodríguez Esteban,
-- Paula Pulido Heras,
-- Alba Refojos Reyes,
-- Lidia Piqué Marchán,
+- Lucía Rodríguez Esteban
+- Paula Pulido Heras
+- Alba Refojos Reyes
+- Lidia Piqué Marchán
 - Paula Pérez Terriza  
 ## Grupo: 10 
 
