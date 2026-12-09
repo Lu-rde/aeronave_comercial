@@ -54,7 +54,6 @@ El proyecto requiere **Python 3.10+** y las siguientes librerías científicas:
 * `numpy`
 * `scipy`
 * `matplotlib`
-* `pytest`
 Instalación de dependencias en PowerShell:
 
     pip install numpy scipy matplotlib
@@ -110,12 +109,4 @@ La ventana interactiva de `matplotlib` se estructura en:
   * **Atmósfera:** perfil vertical de viento en la capa límite y punto interpolado en la altitud de decisión.
   * **Frenado:** subgráficas sincronizadas de velocidad $V(t)$ (con área integrada $S$ y marcador de $t_{\text{taxi}}$) y aceleración $a(t)$ (con línea de referencia del límite de confort $-0{,}3g$).
 
----
 
-## Trabajo futuro
-
-En próximas iteraciones del proyecto se incorporarán las siguientes mejoras:
-
-* **Cálculos de error:** cálculo de errores absolutos y relativos de los métodos propios frente a las soluciones analíticas o de referencia de NumPy/SciPy, junto con comprobaciones de convergencia y sensibilidad al paso temporal/espacial.
-* **Validaciones:** verificación de dimensiones, singularidad/condicionamiento de matrices, rangos de interpolación, *brackets* de raíces y entradas no válidas o nulas en `math_utils.py`, `physics.py` y `dashboard_gui.py`.
-* **Slider:** incorporación de controles deslizantes (`Slider`) interactivos en `dashboard_gui.py` para ajustar en tiempo real parámetros como el ruido radar ILS ($\sigma$), la altitud de decisión ($\text{DH}$) y la velocidad objetivo de rodaje ($V_{\text{taxi}}$) con actualización inmediata de gráficas y métricas.
