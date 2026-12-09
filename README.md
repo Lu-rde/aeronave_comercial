@@ -159,6 +159,9 @@ En próximas iteraciones del proyecto se incorporarán las siguientes mejoras:
 # Tema 4: Senda de Aterrizaje y Dinámica de Frenado de una Aeronave Comercial
 Aplicación modular en Python para el análisis numérico y físico de la fase de aproximación, transición atmosférica y carrera de frenado (*roll-out*) de una aeronave comercial, acompañada de una consola de evaluación física y un *dashboard* interactivo en `matplotlib`.
 
+# Enlace presentación
+https://canva.link/ks3d9izwyw48ajv
+
 ## Participantes: 
 - Lucía Rodríguez Esteban
 - Paula Pulido Heras
