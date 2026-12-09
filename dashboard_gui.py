@@ -1,6 +1,6 @@
 import numpy as np
 import matplotlib.pyplot as plt
-from matplotlib.widgets import RadioButtons
+from matplotlib.widgets import RadioButtons, Slider
 
 from math_utils import *
 from physics import *
@@ -14,7 +14,8 @@ def ejecutar_dashboard():
     # ==========================================================================
     R_m, R_pi, R_pd = Gauss_numpy(matriz_geometria, b)
 
-    m_ils, n_ils = my_regression(x_ils, h_ils)
+    h_ils_actual = h_ils.copy()
+    m_ils, n_ils = my_regression(x_ils, h_ils_actual)
     gamma_deg = calcular_gamma_deg(m_ils)
     h_ils_recta = m_ils * x_ils + n_ils
 
@@ -40,7 +41,7 @@ def ejecutar_dashboard():
     plt.rcParams["ytick.labelsize"] = 14
     plt.rcParams["legend.fontsize"] = 14
 
-    fig = plt.figure(figsize=(16.0, 9.0))
+    fig = plt.figure(figsize=(16.0, 9.2))
     fig.suptitle(
         "DASHBOARD DE TELEMETRÍA: SENDA DE ATERRIZAJE Y DINÁMICA DE FRENADO",
         fontsize=20,
@@ -59,7 +60,7 @@ def ejecutar_dashboard():
         label.set_fontsize(15)
         label.set_fontweight("bold")
 
-    ax_texto = plt.axes([0.015, 0.05, 0.31, 0.55], facecolor="#f8f9fa")
+    ax_texto = plt.axes([0.015, 0.12, 0.31, 0.48], facecolor="#f8f9fa")
     ax_texto.set_xticks([])
     ax_texto.set_yticks([])
     ax_texto.set_title("Resultados Numéricos", fontsize=16, fontweight="bold", pad=10)
@@ -73,7 +74,7 @@ def ejecutar_dashboard():
         family="monospace",
     )
 
-    ax_main = plt.axes([0.39, 0.14, 0.58, 0.72])
+    ax_main = plt.axes([0.39, 0.18, 0.58, 0.68])
 
     bloque_cargas = (
         "REPARTO DE CARGAS (Ax=b)\n"
@@ -85,7 +86,7 @@ def ejecutar_dashboard():
 
     def dibujar_aproximacion():
         ax_main.clear()
-        ax_main.scatter(x_ils, h_ils, s=28, alpha=0.55, color="#4a7c9b", label="Telemetría Radar ILS")
+        ax_main.scatter(x_ils, h_ils_actual, s=28, alpha=0.55, color="#4a7c9b", label="Telemetría Radar ILS")
         ax_main.plot(
             x_ils,
             h_ils_recta,
@@ -207,7 +208,69 @@ def ejecutar_dashboard():
             + f"• a_max:    {desacel_max:5.2f} m/s²"
         )
 
+    # ==========================================================================
+    # 3. SLIDER ADAPTADO A CADA VISTA
+    # ==========================================================================
+    ax_slider = plt.axes([0.39, 0.04, 0.58, 0.04], facecolor="#f4f6f9")
+    slider = Slider(ax_slider, "Valor", 0.0, 10.0, valinit=1.0)
+    slider.label.set_fontsize(14)
+    slider.valtext.set_fontsize(14)
+
+    _sincronizando_slider = False
+
+    def configurar_slider_para_vista(etiqueta):
+        nonlocal _sincronizando_slider
+        _sincronizando_slider = True
+        if etiqueta == "Aproximación":
+            slider.label.set_text("Ruido ILS")
+            slider.valmin = 0.0
+            slider.valmax = 20.0
+            slider.ax.set_xlim(slider.valmin, slider.valmax)
+            slider.set_val(1.0)
+        elif etiqueta == "Atmósfera":
+            slider.label.set_text("Altitud DH [m]")
+            slider.valmin = float(altitudes_viento[0])
+            slider.valmax = float(altitudes_viento[-1])
+            slider.ax.set_xlim(slider.valmin, slider.valmax)
+            slider.set_val(float(altitud_dh))
+        elif etiqueta in ("Velocidad", "Desaceleración"):
+            slider.label.set_text("V_taxi [m/s]")
+            slider.valmin = 5.0
+            slider.valmax = 30.0
+            slider.ax.set_xlim(slider.valmin, slider.valmax)
+            slider.set_val(float(v_taxi))
+        _sincronizando_slider = False
+
+    def al_mover_slider(val):
+        nonlocal h_ils_actual, m_ils, n_ils, gamma_deg, h_ils_recta
+        nonlocal altitud_dh, v_viento_dh, v_taxi, t_taxi
+        if _sincronizando_slider:
+            return
+
+        vista = radio.value_selected
+        if vista == "Aproximación":
+            h_ils_actual = h_ils + np.sin(np.linspace(0, 2 * np.pi, len(x_ils))) * val
+            m_ils, n_ils = my_regression(x_ils, h_ils_actual)
+            gamma_deg = calcular_gamma_deg(m_ils)
+            h_ils_recta = m_ils * x_ils + n_ils
+            dibujar_aproximacion()
+        elif vista == "Atmósfera":
+            altitud_dh = float(val)
+            v_viento_dh = calcular_viento_altura_decision(altitudes_viento, velocidad_viento, altitud_dh)
+            dibujar_atmosfera()
+        elif vista == "Velocidad":
+            v_taxi = float(val)
+            t_taxi, _ = calcular_tiempo_rodaje(v_taxi=v_taxi, t0=10.0)
+            dibujar_velocidad()
+        elif vista == "Desaceleración":
+            v_taxi = float(val)
+            t_taxi, _ = calcular_tiempo_rodaje(v_taxi=v_taxi, t0=10.0)
+            dibujar_desaceleracion()
+
+        fig.canvas.draw_idle()
+
     def actualizar_vista(etiqueta):
+        configurar_slider_para_vista(etiqueta)
         if etiqueta == "Aproximación":
             dibujar_aproximacion()
         elif etiqueta == "Atmósfera":
@@ -219,7 +282,10 @@ def ejecutar_dashboard():
 
         fig.canvas.draw_idle()
 
+    slider.on_changed(al_mover_slider)
+
     fig._radio_widget = radio
+    fig._slider_widget = slider
     radio.on_clicked(actualizar_vista)
 
     actualizar_vista("Aproximación")
