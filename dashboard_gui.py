@@ -4,35 +4,12 @@ from matplotlib.widgets import RadioButtons
 
 from math_utils import *
 from physics import *
-
+from datos import *
 
 def ejecutar_dashboard():
-    # ==========================================================================
-    # 1. DATOS DE PARTIDA DE TELEMETRÍA (TEMA 4)
-    # ==========================================================================
-    rng = np.random.default_rng(42)
-
-    params_masa = np.array([18.5, 75000 * 9.81, 13600000.0, 0.0])
-    matriz_geometria = np.array([
-        [1.0, 1.0, 1.0],
-        [3.2, 20.1, 20.1],
-        [0.0, -4.5, 4.5],
-    ])
-    b = params_masa[1:]
-
-    x_ils = np.linspace(-10000, -500, 200)
-    sigma_ils = 8.0
-    h_ils = 0.0524 * np.abs(x_ils) + 15.0 + rng.normal(0.0, sigma_ils, size=x_ils.shape)
-
-    altitudes_viento = np.array([0, 50, 100, 200, 500, 1000], dtype=float)
-    velocidad_viento = np.array([2.1, 4.5, 7.2, 8.5, 12.0, 15.3], dtype=float)
-
-    tiempo_frenado = np.linspace(0, 35, 1000)
-    velocidad_frenado = 70.0 * np.exp(-0.04 * tiempo_frenado) - 1.2 * tiempo_frenado
-    velocidad_frenado[velocidad_frenado < 0] = 0.0
 
     # ==========================================================================
-    # 2. EJECUCIÓN DE CÁLCULOS NUMÉRICOS
+    # 1. EJECUCIÓN DE CÁLCULOS NUMÉRICOS
     # ==========================================================================
     R_m, R_pi, R_pd = Gauss_numpy(matriz_geometria, b)
 
@@ -53,7 +30,7 @@ def ejecutar_dashboard():
     distancia_pista_m, _ = calcular_distancia_frenado(tiempo_frenado, velocidad_frenado)
 
     # ==========================================================================
-    # 3. INTERFAZ GRÁFICA INTERACTIVA (DASHBOARD MATPLOTLIB)
+    # 2. INTERFAZ GRÁFICA INTERACTIVA (DASHBOARD MATPLOTLIB)
     # ==========================================================================
     fig = plt.figure(figsize=(13.5, 7.6))
     fig.suptitle(
