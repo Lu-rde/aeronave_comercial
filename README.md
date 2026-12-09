@@ -54,27 +54,10 @@ El proyecto requiere **Python 3.10+** y las siguientes librerías científicas:
 * `numpy`
 * `scipy`
 * `matplotlib`
-
+* `pytest`
 Instalación de dependencias en PowerShell:
 
     pip install numpy scipy matplotlib
-
----
-
-## Ejecución y flujo de trabajo con Git
-
-### Ejecutar la aplicación
-
-Desde la carpeta raíz del proyecto en PowerShell:
-
-    python main.py
-
-### Trabajar en una rama distinta de la principal
-
-    git checkout -b tema-4
-    git add .
-    git commit -m "Implementación completa de métodos numéricos, salida física y dashboard"
-    git push -u origin tema-4
 
 ---
 
