@@ -1,5 +1,6 @@
 
 # Tema 4: Senda de Aterrizaje y Dinámica de Frenado de una Aeronave Comercial
+Aplicación modular en Python para el análisis numérico y físico de la fase de aproximación, transición atmosférica y carrera de frenado (*roll-out*) de una aeronave comercial, acompañada de una consola de evaluación física y un *dashboard* interactivo en `matplotlib`.
 
 ## Participantes: 
 - Lucía Rodríguez Esteban,
@@ -8,10 +9,6 @@
 - Lidia Piqué Marchán,
 - Paula Pérez Terriza  
 ## Grupo: 10 
-
-# Análisis Numérico y Telemetría de Aterrizaje en Aeronave Comercial (Tema 4)
-
-Aplicación modular en Python para el análisis numérico y físico de la fase de aproximación, transición atmosférica y carrera de frenado (*roll-out*) de una aeronave comercial, acompañada de una consola de evaluación física y un *dashboard* interactivo en `matplotlib`.
 
 ---
 
@@ -36,6 +33,9 @@ El código está organizado en cuatro módulos con separación de responsabilida
     ├── main.py            # Carga de telemetría, comparativa por apartado, interpretación física y lanzamiento del dashboard
     ├── dashboard_gui.py   # Interfaz gráfica interactiva en Matplotlib con selector RadioButtons por fase de vuelo
     ├── physics.py         # Modelos físicos aeronáuticos y funciones de análisis operativo de pista
+    ├── validaciones.py    # Test para comprobar los resultados manuales
+    ├── datos.py           # Datos telemétricos para operar
+    ├── output.py          # Visualización de los resultados en consola
     └── math_utils.py      # Algoritmos numéricos propios y de NumPy/SciPy (sistemas, regresión, interpolación, integración, derivación y raíces)
 
 | Módulo | Responsabilidad principal |
