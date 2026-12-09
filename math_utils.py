@@ -2,67 +2,7 @@ import numpy as np
 import scipy.linalg as la
 
 # ==============================================================================
-# APARTADO 1: SISTEMAS LINEALES
-# ==============================================================================
-
-def my_Gauss(A, b):
-    A = np.asarray(A, dtype=float).copy()
-    b = np.asarray(b, dtype=float).copy()
-    N = len(b)  
-    x = np.zeros(N, dtype=float) 
-
-    for i in range(N):
-        for j in range(i+1,N):
-            C=A[j,i]/A[i,i]
-            A[j,:] = A[j,:] - C*A[i,:]
-            b[j] = b[j] - C*b[i]
-    for i in range(N-1,-1,-1):
-        x[i] = (b[i] - np.dot(A[i,i+1:N],x[i+1:N]))/A[i,i]
-    return x
-
-
-def Gauss_numpy(A, b):
-    return np.linalg.solve(A, b)
-
-
-def LU(A,b):
-    lu, piv = la.lu_factor(A)
-    x = la.lu_solve((lu, piv), b)
-    return x
-
-
-def my_Jacobi(A, b, tol=1e-6, max_iter=500):
-    N=len(b)
-    x,y,R=np.zeros(N),np.zeros(N),np.zeros(N)
-    LU=np.zeros((N,N))
-    LU[:,:] = A[:,:]
-    for i in range(N):
-        LU[i,i] = 0
-    for _ in range(max_iter):
-        R=b-np.matmul(LU,x)
-        for i in range(N):
-            y[i]=R[i]/A[i,i]
-        if np.max(np.abs(y - x)) < tol: 
-            break 
-        x = y.copy()
-    return y
-
-
-def my_Gauss_Seidel(A,b, tol=1e-6, max_iter=500):
-    N=len(b)
-    x,R=np.zeros(N),np.zeros(N)
-    for _ in range(max_iter): 
-        x_old = x.copy()
-        for i in range(N):
-            R[i]=b[i]-np.dot(A[i,i+1:],x[i+1:])
-        for i in range(N):
-            x[i]=(R[i]-np.dot(A[i,:i],x[:i]))/A[i,i]
-        if np.max(np.abs(x - x_old)) < tol: 
-            break
-    return x
-
-# ==============================================================================
-# APARTADO 2 : REGRESIÓN LINEAL
+# APARTADO 1: REGRESIÓN LINEAL
 # ==============================================================================
 
 def my_matmul(A, B):
@@ -119,9 +59,8 @@ def regression_numpy(x, y):
     m, n = np.polyfit(x, y, 1)
     return float(m), float(n)
 
-
 # ==============================================================================
-# APARTADO 3: INTERPOLACIÓN 1D (NUMPY, VANDERMONDE Y LAGRANGE)
+# APARTADO 2: INTERPOLACIÓN 1D (NUMPY, VANDERMONDE Y LAGRANGE)
 # ==============================================================================
 
 def interp_numpy(x_tab, y_tab, x_eval):
@@ -190,6 +129,66 @@ def my_vandermonde(x, y, punto, grado=None):
         resultado += float(c[j]) * (float(punto) ** j)
 
     return float(resultado)
+
+# ==============================================================================
+# APARTADO 3: SISTEMAS LINEALES
+# ==============================================================================
+
+def my_Gauss(A, b):
+    A = np.asarray(A, dtype=float).copy()
+    b = np.asarray(b, dtype=float).copy()
+    N = len(b)  
+    x = np.zeros(N, dtype=float) 
+
+    for i in range(N):
+        for j in range(i+1,N):
+            C=A[j,i]/A[i,i]
+            A[j,:] = A[j,:] - C*A[i,:]
+            b[j] = b[j] - C*b[i]
+    for i in range(N-1,-1,-1):
+        x[i] = (b[i] - np.dot(A[i,i+1:N],x[i+1:N]))/A[i,i]
+    return x
+
+
+def Gauss_numpy(A, b):
+    return np.linalg.solve(A, b)
+
+
+def LU(A,b):
+    lu, piv = la.lu_factor(A)
+    x = la.lu_solve((lu, piv), b)
+    return x
+
+
+def my_Jacobi(A, b, tol=1e-6, max_iter=500):
+    N=len(b)
+    x,y,R=np.zeros(N),np.zeros(N),np.zeros(N)
+    LU=np.zeros((N,N))
+    LU[:,:] = A[:,:]
+    for i in range(N):
+        LU[i,i] = 0
+    for _ in range(max_iter):
+        R=b-np.matmul(LU,x)
+        for i in range(N):
+            y[i]=R[i]/A[i,i]
+        if np.max(np.abs(y - x)) < tol: 
+            break 
+        x = y.copy()
+    return y
+
+
+def my_Gauss_Seidel(A,b, tol=1e-6, max_iter=500):
+    N=len(b)
+    x,R=np.zeros(N),np.zeros(N)
+    for _ in range(max_iter): 
+        x_old = x.copy()
+        for i in range(N):
+            R[i]=b[i]-np.dot(A[i,i+1:],x[i+1:])
+        for i in range(N):
+            x[i]=(R[i]-np.dot(A[i,:i],x[:i]))/A[i,i]
+        if np.max(np.abs(x - x_old)) < tol: 
+            break
+    return x
 
 
 # ==============================================================================
@@ -309,3 +308,18 @@ def my_biseccion(f, x1, x2):
             print("xm=", xm, "ancho=", x2 - x1)
         n_iter += 1
     return xm, x2 - x1
+
+#=============================================================================
+#   ERRORES (DIFERENCIA ENTRE VALORES)
+#=============================================================================
+def comprobar_diferencia(resultados):
+    if len(resultados) == 1 and isinstance(resultados[0], (list, tuple)):
+        resultados = resultados[0]
+
+    arrays = [np.asarray(r, dtype=float) for r in resultados]
+    max_val = max(float(np.max(a)) for a in arrays)
+    min_val = min(float(np.min(a)) for a in arrays)
+    diferencia = max_val - min_val
+    cumple = bool(diferencia < 1e-6)
+
+    return diferencia, cumple

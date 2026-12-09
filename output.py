@@ -4,38 +4,19 @@ from datos import *
 
 def ejecutar_output():
     # ==============================================================================
-    # APARTADO 1: SISTEMAS LINEALES (FUERZAS DE REACCIÓN EN LOS TRENES DE ATERRIZAJE)
-    # ==============================================================================
-    print("=============================================================")
-    print("--- FUERZAS DE REACCIÓN EN LOS TRENES DE ATERRIZAJE ---")
-    print("=============================================================")
-    print(f"{'Método':<20} | {'Solución'}")
-    print("-" * 60)
-    print(f"{'1a. Gauss manual':<20} | {my_Gauss(matriz_geometria, b)}")
-    print(f"{'1b. Gauss numpy':<20} | {Gauss_numpy(matriz_geometria, b)}")
-    print(f"{'2.  LU scipy':<20} | {LU(matriz_geometria, b)}")
-    print(f"{'3.  Jacobi manual':<20} | {my_Jacobi(matriz_geometria, b)}")
-    print(f"{'4.  Gauss-Seidel':<20} | {my_Gauss_Seidel(matriz_geometria, b)}")
-
-    x = LU(matriz_geometria, b)
-    print(f"\nTren de Morro (R_m):              {x[0]/1000:.2f} kN ({x[0]:.2f} N)")
-    print(f"Tren Principal Izquierdo (R_pi): {x[1]/1000:.2f} kN ({x[1]:.2f} N)")
-    print(f"Tren Principal Derecho (R_pd):   {x[2]/1000:.2f} kN ({x[2]:.2f} N)\n")
-
-    # ==============================================================================
-    # APARTADO 2: REGRESIÓN LINEAL (CALIBRACIÓN DE LA SENDA DE PLANEOS / ILS)
+    # APARTADO 1: REGRESIÓN LINEAL (CALIBRACIÓN DE LA SENDA DE PLANEOS / ILS)
     # ==============================================================================
     global x_ils, h_ils
     x_ils = np.asarray(x_ils, dtype=float)
     h_ils = np.asarray(h_ils, dtype=float)
-
+    
     res_my_reg = my_regression(x_ils, h_ils)
     m_ils, n_ils = res_my_reg
     res_np_reg = regression_numpy(x_ils, h_ils)
-
+    
     gamma_ils_deg = calcular_gamma_deg(m_ils)
     h_ils_ajuste = m_ils * x_ils + n_ils
-
+    
     print("=============================================================")
     print("--- REGRESIÓN LINEAL ILS (SENDA DE PLANEO) ---")
     print("=============================================================")
@@ -46,21 +27,24 @@ def ejecutar_output():
     print(f"Ecuación ajustada: h = {m_ils:.6f} * x + {n_ils:.2f} m")
     print(f"Ángulo de descenso (gamma): {gamma_ils_deg:.2f}° (referencia OACI ~ 3.00°)\n")
 
+    print(f"Error en la pendiente: {comprobar_diferencia([res_my_reg[0], res_np_reg[0]])[0]:.2e}")
+    print(f"Error en la ordenada: {comprobar_diferencia([res_my_reg[1], res_np_reg[1]])[0]:.2e}\n")
+
     # ==============================================================================
-    # APARTADO 3: INTERPOLACIÓN 1D (VIENTO EN ALTURA DE DECISIÓN = 60 m)
+    # APARTADO 2: INTERPOLACIÓN 1D (VIENTO EN ALTURA DE DECISIÓN = 60 m)
     # ==============================================================================
     altitud_decision = 60.0
     v_viento_dh = calcular_viento_altura_decision(
         altitudes_viento,
         velocidad_viento,
         altitud_decision,
-    )
-
+        )
+        
     val_vand_manual = my_vandermonde(altitudes_viento, velocidad_viento, altitud_decision)
     val_vand_numpy = vandermonde_numpy(altitudes_viento, velocidad_viento, altitud_decision)
     val_lagrange_manual = v_viento_dh
     val_lagrange_numpy = float(interp_numpy(altitudes_viento, velocidad_viento, altitud_decision))
-
+        
     print("=============================================================")
     print("--- INTERPOLACIÓN 1D: VIENTO EN ALTURA DE DECISIÓN ---")
     print("=============================================================")
@@ -70,11 +54,41 @@ def ejecutar_output():
     print(f"{'1.b Vandermonde Numpy':<22} | {val_vand_numpy:.4f}")
     print(f"{'2.a Lagrange':<22} | {val_lagrange_manual:.4f}")
     print(f"{'2.b Interp Numpy':<22} | {val_lagrange_numpy:.4f}\n")
-
+        
     print(f"Altitud de decisión (DH): {altitud_decision:.1f} m")
     print(f"Velocidad del viento cruzado estimada: {v_viento_dh:.2f} m/s ({v_viento_dh * 1.94384:.2f} kt)\n")
     print("Interpretación: El viento cruzado a 60 m se sitúa dentro de los márgenes operativos seguros de aproximación.\n")
 
+    print(f"Error en altitud de decisión: {comprobar_diferencia([val_vand_manual, val_vand_numpy, val_lagrange_manual, val_lagrange_numpy])[0]:.2e}\n")
+
+    # ==============================================================================
+    # APARTADO 3: SISTEMAS LINEALES (FUERZAS DE REACCIÓN EN LOS TRENES DE ATERRIZAJE)
+    # ==============================================================================
+
+    val_gauss_manual = my_Gauss(matriz_geometria, b)
+    val_gauss_numpy = Gauss_numpy(matriz_geometria, b)  
+    val_lu_scipy = LU(matriz_geometria, b)
+    val_jacobi_manual = my_Jacobi(matriz_geometria, b)
+    val_gauss_seidel_manual = my_Gauss_Seidel(matriz_geometria, b)
+
+    print("=============================================================")
+    print("--- FUERZAS DE REACCIÓN EN LOS TRENES DE ATERRIZAJE ---")
+    print("=============================================================")
+    print(f"{'Método':<20} | {'Solución'}")
+    print("-" * 60)
+    print(f"{'1a. Gauss manual':<20} | {val_gauss_manual}")
+    print(f"{'1b. Gauss numpy':<20} | {val_gauss_numpy}")
+    print(f"{'2.  LU scipy':<20} | {val_lu_scipy}")
+    print(f"{'3.  Jacobi manual':<20} | {val_jacobi_manual}")
+    print(f"{'4.  Gauss-Seidel':<20} | {val_gauss_seidel_manual}")
+
+    x = LU(matriz_geometria, b)
+    print(f"\nTren de Morro (R_m):              {x[0]/1000:.2f} kN ({x[0]:.2f} N)")
+    print(f"Tren Principal Izquierdo (R_pi): {x[1]/1000:.2f} kN ({x[1]:.2f} N)")
+    print(f"Tren Principal Derecho (R_pd):   {x[2]/1000:.2f} kN ({x[2]:.2f} N)\n")
+
+    print(f"Error en el reparto de cargas: {comprobar_diferencia([val_gauss_manual, val_gauss_numpy, val_lu_scipy, val_jacobi_manual, val_gauss_seidel_manual])[0]:.2e}\n")
+   
     # ==============================================================================
     # APARTADO 4: INTEGRACIÓN NUMÉRICA (DISTANCIA DE PISTA CONSUMIDA)
     # ==============================================================================
@@ -95,9 +109,10 @@ def ejecutar_output():
     print(f"{'1.b Trapecio Numpy':<22} | {dist_trapecio_np:.4f}")
     print(f"{'2.a My Simpson':<22} | {dist_simpson:.4f}")
     print(f"{'2.b Simpson SciPy':<22} | {dist_simpson_scipy:.4f}\n")
-
     print(f"Distancia de frenado total (S): {distancia_pista_m:.2f} m ({distancia_pista_m / 1000:.2f} km)")
     print("Interpretación: Distancia de roll-out coherente con una aeronave comercial que frena desde ~70 m/s.\n")
+
+    print(f"Error en la distancia: {comprobar_diferencia([dist_trapecio, dist_trapecio_np, dist_simpson, dist_simpson_scipy])[0]:.2e}\n")
 
     # ==============================================================================
     # APARTADO 5: DERIVACIÓN NUMÉRICA 1D (PERFIL DE DESACELERACIÓN)
@@ -129,9 +144,11 @@ def ejecutar_output():
     print(f"Límite de confort pasajeros:     {lim_confort:.2f} m/s² (0.30 g)")
 
     if info_desacel["supera_confort"]:
-        print("Interpretación: Se supera ligeramente el umbral de 0.3g en el toque inicial, aunque dentro de márgenes seguros de frenado.")
+        print("Interpretación: Se supera ligeramente el umbral de 0.3g en el toque inicial, aunque dentro de márgenes seguros de frenado.\n")
     else:
-        print("Interpretación: La desaceleración se mantiene dentro del límite de confort de 0.3g durante toda la carrera de frenado.")
+        print("Interpretación: La desaceleración se mantiene dentro del límite de confort de 0.3g durante toda la carrera de frenado.\n")
+
+    print(f"Error en la aceleración: {comprobar_diferencia([acc_centrada, acc_retrasada, acc_adelantada, acc_numpy])[0]:.2e}\n")
     # ==============================================================================
     # APARTADO 6: ECUACIÓN NO LINEAL (INSTANTE DE VELOCIDAD DE RODAJE) (V_taxi = 15 m/s)
     # ==============================================================================
@@ -155,6 +172,8 @@ def ejecutar_output():
     print(f"Velocidad objetivo de rodaje (V_taxi): {v_taxi:.2f} m/s ({v_taxi * 1.94384:.2f} kt)")
     print(f"Instante alcanzado (t_taxi):           {t_taxi:.2f} s tras el touchdown")
     print("Interpretación: El avión alcanza la velocidad segura de abandono de pista en ~16.8 s, antes de detenerse por completo.\n")
+
+    print(f"Error en la velocidad: {comprobar_diferencia([val_newton, val_secante, val_biseccion])[0]:.2e}\n")
 
     # ==============================================================================
     # APARTADO EXTRA: MARGEN OPERATIVO DE PISTA DESDE ALTURA DE DECISIÓN (DH)
