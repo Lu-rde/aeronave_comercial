@@ -112,13 +112,6 @@ La ventana interactiva de `matplotlib` se estructura en:
 
 ---
 
-## Criterios técnicos y diseño vectorizado
-
-* Los cálculos matriciales, de regresión, interpolación, integración y derivación se apoyan en arrays y operaciones vectorizadas de NumPy/SciPy, reservando los bucles iterativos para los algoritmos numéricos correspondientes (`my_Gauss`, `my_Jacobi`, `my_Gauss_Seidel`, `my_vandermonde`, `my_lagrange`, `my_newton`, `my_secante` y `my_biseccion`).
-* Las referencias a los widgets interactivos (`RadioButtons`) se mantienen ligadas a la figura para garantizar su respuesta continua durante la interacción del usuario.
-
----
-
 ## Trabajo futuro
 
 En próximas iteraciones del proyecto se incorporarán las siguientes mejoras:
